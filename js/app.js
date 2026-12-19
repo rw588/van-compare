@@ -146,7 +146,7 @@ function card(i) {
 
 /* ---------- grid ---------- */
 function grid() {
-  const vans = [...VANS].sort((a,b) => (!!b.old-!!a.old) || mpgMid(b)-mpgMid(a) || a.extL-b.extL);
+  const vans = [...VANS].sort((a,b) => (!!b.old-!!a.old) || Math.round(mpgMid(b))-Math.round(mpgMid(a)) || a.extL-b.extL);
   const used = (v,l) => state.designs.map((d,i) => d.van===v&&d.layout===l ? 'ABC'[i] : '').join('');
   $('#grid').innerHTML = `<thead><tr><th scope="col">Van, thriftiest first</th>${LAYOUTS.map(l=>`<th scope="col">${l.name}</th>`).join('')}</tr></thead><tbody>` +
     vans.map(v => `<tr><th scope="row">${v.short}<small>${v.old?'Old van':(v.est?'about ':'')+mpgMid(v).toFixed(0)+' mpg'}</small></th>` + LAYOUTS.map(l => {
@@ -163,8 +163,9 @@ function grid() {
 }
 
 /* ---------- scatter ---------- */
-const NUDGE = { 'berlingo-xl':[0,30,'middle'], 'caddy-maxi':[-16,6,'end'], 'connect-l2':[16,3,'start'], 'nv200':[-16,5,'end'], 'dispatch-m':[-16,5,'end'],
+const NUDGE = { 'berlingo-xl':[0,30,'middle'], 'caddy-maxi':[-16,6,'end'], 'connect-l2':[16,3,'start'], 'nv200':[-16,5,'end'], 'dispatch-m':[-16,5,'end'], 'vivaro-l1':[16,5,'start'],
   'trafic-sl':[-16,5,'end'], 'custom-l1':[16,5,'start'], 't61-swb':[0,28,'middle'], 'custom-l2':[-16,5,'end'], 't61-lwb':[0,28,'middle'] };
+const NUDGE_SMALL = { 'berlingo-m':[-6,-16,'start'], 'vivaro-l1':[0,-15,'middle'] };
 function chart() {
   const small = innerWidth < 700, W = small?400:1180, H = small?440:430, m = { l:48, r:small?24:90, t:34, b:52 };
   const X = v => m.l + (v-1700)/(3100-1700)*(W-m.l-m.r), Y = v => H-m.b - (v-34)/(54-34)*(H-m.t-m.b);
@@ -173,16 +174,19 @@ function chart() {
   for (const x of small?[1800,2400,3000]:[1800,2000,2200,2400,2600,2800,3000]) s += `<text class="axis" x="${X(x)}" y="${H-m.b+22}" text-anchor="middle" font-size="14">${(x/1000).toFixed(1)} m</text>`;
   s += `<text class="axis" x="${m.l-38}" y="18" font-size="14">mpg, combined</text><text class="axis" x="${W-m.r}" y="${H-6}" text-anchor="end" font-size="14">Load length at floor</text>`;
   for (const v of VANS) {
-    const x = X(v.loadL), y = Y(mpgMid(v)), c = v.old?'var(--ghost)':'var(--bed)', [dx,dy,a] = NUDGE[v.id] || [14,5,'start'];
+    const x = X(v.loadL), y = Y(mpgMid(v)), c = v.old?'var(--ghost)':'var(--bed)';
+    const [dx,dy,a] = (small && NUDGE_SMALL[v.id]) || NUDGE[v.id] || [14,5,'start'];
     s += `<g tabindex="0" data-van="${v.id}" aria-label="${v.short}: ${m2(v.loadL)}, ${mpgMid(v).toFixed(0)} mpg"><circle class="hit" cx="${x}" cy="${y}" r="16" fill="transparent"/>
-      <circle cx="${x}" cy="${y}" r="6.5" fill="${v.est?'var(--surface)':c}" stroke="${c}" stroke-width="3"/>${!small||['berlingo-m','caddy-maxi','dispatch-m','t61-lwb'].includes(v.id)?`<text x="${small&&v.id==='berlingo-m'?x-6:x+dx}" y="${small&&v.id==='berlingo-m'?y-16:y+dy}" text-anchor="${a}" font-size="14">${v.old?'Old Berlingo M':v.short}</text>`:''}</g>`;
+      <circle cx="${x}" cy="${y}" r="6.5" fill="${v.est?'var(--surface)':c}" stroke="${c}" stroke-width="3"/>${!small||['berlingo-m','caddy-maxi','dispatch-m','vivaro-l1','t61-lwb'].includes(v.id)?`<text x="${x+dx}" y="${y+dy}" text-anchor="${a}" font-size="14">${v.old?'Old Berlingo M':v.short}</text>`:''}</g>`;
   }
   $('#chart').innerHTML = s + '</svg>';
 }
 function tip(g) {
   const t = $('#tip'); if (!g) { t.hidden = true; return; }
   const v = vanById(g.dataset.van), r = g.querySelector('.hit').getBoundingClientRect();
-  t.replaceChildren(Object.assign(document.createElement('strong'),{textContent:`${mpgMid(v).toFixed(0)} mpg, ${m2(v.loadL)}`}), `${v.name}. ${v.mpgNote}.`);
+  // sister vans share a spot on the chart, so name every van under the pointer
+  const here = VANS.filter(o => Math.abs(o.loadL-v.loadL) < 10 && Math.abs(mpgMid(o)-mpgMid(v)) < .5);
+  t.replaceChildren(...here.flatMap(o => [Object.assign(document.createElement('strong'),{textContent:`${mpgMid(o).toFixed(0)} mpg, ${m2(o.loadL)}`}), `${o.name}. ${o.mpgNote}.`]));
   t.hidden = false;
   t.style.left = Math.max(8, Math.min(innerWidth - t.offsetWidth - 8, r.left + r.width/2 - t.offsetWidth/2)) + 'px';
   t.style.top = (r.top - t.offsetHeight - 6 < 8 ? r.bottom + 6 : r.top - t.offsetHeight - 6) + 'px';
