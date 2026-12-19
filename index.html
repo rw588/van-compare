@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Van conversion comparison: bigger than a Berlingo</title>
+<meta name="description" content="Compare camper conversion layouts in right-hand-drive vans a size up from a Citroën Berlingo, drawn to scale and checked against your height.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 23V11q0-3 3-3h15l8 8q2 1 2 4v3z' fill='%23175c4c'/%3E%3Ccircle cx='9' cy='24' r='4' fill='%23111'/%3E%3Ccircle cx='23' cy='24' r='4' fill='%23111'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Bigger than a Berlingo</h1>
+  <p>Camper layouts in right-hand-drive vans, drawn to one scale and checked against your height. The dashed outline is the old left-hand-drive Berlingo.</p>
+</header>
+
+<form class="settings" id="settings" aria-label="Your details" onsubmit="return false">
+  <label>Tallest sleeper <span><input type="number" id="height" min="140" max="210" step="1" inputmode="numeric"> cm</span></label>
+  <label>Sleeps <select id="sleepers"><option value="1">1 person</option><option value="2">2 people</option></select></label>
+  <label>Lining each side <span><input type="number" id="lining" min="0" max="60" step="5" inputmode="numeric"> mm</span></label>
+  <label>Miles a year <input type="number" id="miles" min="0" max="60000" step="500" inputmode="numeric"></label>
+  <label>Diesel price <span><input type="number" id="ppl" min="50" max="400" step="1" inputmode="numeric"> p/litre</span></label>
+</form>
+
+<main>
+  <section aria-labelledby="h-compare">
+    <div class="head">
+      <h2 id="h-compare">Compare three designs</h2>
+      <div class="actions">
+        <div class="seg" role="group" aria-label="Show layout by">
+          <button type="button" data-mode="day">Day</button><button type="button" data-mode="night">Night</button>
+        </div>
+        <button type="button" id="share">Copy link to this comparison</button>
+        <button type="button" id="reset" class="quiet">Reset</button>
+      </div>
+    </div>
+    <div class="key" aria-hidden="true"><span><i class="k-bed"></i>Bed and seats</span><span><i class="k-galley"></i>Kitchen</span><span><i class="k-store"></i>Storage</span><span><i class="k-ghost"></i>Old Berlingo M</span></div>
+    <div class="bench" id="bench"></div>
+  </section>
+
+  <section aria-labelledby="h-grid">
+    <h2 id="h-grid">Which layouts fit which vans</h2>
+    <p class="lead" id="pick"></p>
+    <div class="slotpick" role="group" aria-label="Load a clicked combination into">Clicking a cell loads it into design
+      <span class="seg"><button type="button" data-slot="0">A</button><button type="button" data-slot="1">B</button><button type="button" data-slot="2">C</button></span></div>
+    <div class="scroll"><table class="grid" id="grid"></table></div>
+  </section>
+
+  <section aria-labelledby="h-chart">
+    <h2 id="h-chart">What the extra length costs in fuel</h2>
+    <p class="lead">Up is thriftier, right is longer inside. Hollow dots are estimates.</p>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section aria-labelledby="h-rhd">
+    <h2 id="h-rhd">What changes when you go right-hand drive</h2>
+    <div class="cols">
+      <div><h3>The layout mirrors</h3><p>UK vans normally have their single sliding door on the left, so it opens onto the pavement. Vans built for driving on the right usually have it on the right. Units that stood opposite the door in the old van now belong on the driver’s side.</p></div>
+      <div><h3>Old furniture may not carry over</h3><p>Units cut to the Berlingo’s wheel arches and wall curve won’t sit flush in another van. A free-standing box or drawer kit should move across; anything handed, such as a kitchen that faced the door, needs turning round.</p></div>
+      <div><h3>Check hook-ups and vents</h3><p>If you reuse a mains inlet, awning rail or heater exhaust, plan its side again. An awning goes on the door side, which is now the left.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-dvla">
+    <h2 id="h-dvla">Registering it as a motor caravan</h2>
+    <div class="cols">
+      <div><h3>Inside</h3><p>DVLA looks for seats and a table, sleeping space, cooking facilities and storage, rigidly fixed. The table can be removable.</p></div>
+      <div><h3>Outside</h3><p>The features it expects include two or more windows on one side of the living area, a separate door to it, and a high-top or pop-top roof.</p></div>
+      <div><h3>If you don’t</h3><p>DVLA says you can still use the van as a camper without changing the body type, as long as it has the internal features. Tell your insurer about the conversion either way.</p></div>
+    </div>
+    <p><a href="https://www.gov.uk/government/publications/converting-a-vehicle-into-a-motor-caravan/converting-a-vehicle-into-a-motor-caravan">Read the DVLA guidance</a></p>
+  </section>
+
+  <section aria-labelledby="h-data">
+    <h2 id="h-data">The vans in numbers</h2>
+    <p class="lead">Sizes in millimetres, low roof, width without mirrors. Each van links to its source. A ~ marks an estimate.</p>
+    <div class="scroll"><table class="data" id="data"></table></div>
+    <details><summary>How the checks work, and where they can be wrong</summary>
+      <ul>
+        <li>Bed length needs your height plus 6 cm to pass. Two people need a bed 120 cm wide to pass, and 110 cm counts as snug.</li>
+        <li>Sitting height is taken as 52.5% of standing height. Up to 8 cm short counts as a slouch.</li>
+        <li>Load sizes are the published maximums, low roof, with the bulkhead in place. Walls lean in and ribs stick out, so real space is a little less. Measure the actual van before cutting wood.</li>
+        <li>Wheel arches, cab shapes and axle positions in the drawings are approximate.</li>
+        <li>Fuel figures mix sources and test types. Use them to rank vans, not to predict your own mpg. A converted van is heavier and will do worse.</li>
+        <li>Payload isn’t compared here. Check the weight plate on the van you’re buying against your build.</li>
+        <li>For low-emission zones, check the registration itself. Diesels generally need to be Euro 6.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<div id="tip" role="status" hidden></div>
+<script src="js/data.js"></script>
+<script src="js/layouts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
